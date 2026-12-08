@@ -2,19 +2,39 @@
 
 English is the primary language for the API, source, issues and documentation. Each user-facing guide has a Polish translation. Versions describe scope and acceptance gates.
 
+RoboticRuby aims to replace ROS as the runtime and development environment for robotics projects. By 1.0, its reference workflows must run on the native Rust runtime with Ruby user scripts, DDS communication, its own tools and device adapters. The same application must be able to switch between ideal simulation, physics-based simulation and supported hardware through configuration. ROS 2 bridges support coexistence and incremental migration.
+
+RoboticRuby ma zastąpić ROS jako środowisko uruchomieniowe i deweloperskie robotyki. W wersji 1.0 scenariusze referencyjne muszą działać z rdzeniem Rust, skryptami użytkownika w Ruby, komunikacją DDS oraz własnymi narzędziami i adapterami urządzeń. Ta sama aplikacja ma przełączać się przez konfigurację między symulacją idealną, fizyczną i obsługiwanym sprzętem. Mosty ROS 2 umożliwiają współpracę i stopniową migrację.
+
 | Version | Scope and acceptance gate | Zakres i kryterium odbioru |
 | --- | --- | --- |
 | 0.0.1 | Rust core, Ruby native extension, scriptable vertical simulation, two environments, bilingual docs and CI. Check free fall, velocity tracking and rejected input through observable state. Save both language benchmarks. | Rdzeń Rust, rozszerzenie Ruby, ruch pionowy w dwóch środowiskach, dokumentacja PL/EN i CI. Sprawdź spadek, zadaną prędkość, błędne wejście i zapisz benchmarki. |
-| 0.1.0 | 2D frames, differential drive and trajectories. Validate straight motion and pure rotation. Define versioned DDS topic types, units, timestamps and the Rust/Ruby transport contract. | Układy odniesienia 2D, napęd różnicowy i trajektorie. Sprawdź ruch prosty i czysty obrót. Zdefiniuj wersjonowane typy tematów DDS, jednostki, znaczniki czasu oraz kontrakt transportu Rust i Ruby. |
-| 0.2.0 | Mass, inertia, friction and contacts. Check resting contact, rebound and numerical convergence. | Masa, bezwładność, tarcie i kontakt. Sprawdź spoczynek, odbicie i zbieżność numeryczną. |
-| 0.3.0 | Encoders, simulated range sensors, seeded noise, latency and replay. Verify repeatability and bounds. | Enkodery, wirtualne dalmierze, szum z ziarnem, opóźnienie i odtwarzanie. Sprawdź powtarzalność i zakresy. |
-| 0.4.0 | Controllers and trajectory following. Compare position error, overshoot and settling time in both environments. | Regulatory i śledzenie trajektorii. Porównaj błąd położenia, przeregulowanie i czas ustalania w obu trybach. |
-| 0.5.0 | DDS publish/subscribe across modules and Ethernet over IPv4 and IPv6 with TCP and UDP adapters. Validate discovery, QoS, bounded queues and the four IP/transport pairs. | Publikacja i subskrypcja DDS między modułami oraz Ethernet IPv4 i IPv6 z adapterami TCP i UDP. Sprawdź wykrywanie, QoS, limity kolejek i cztery pary IP/transport. |
-| 0.6.0 | 3D bodies, joints and scene description. Verify quaternion normalization and joint trajectories. Validate ROS 2 bridges in both simulation modes, including Gazebo Transport and cross-domain ROS 2 routing. | Bryły i przeguby 3D oraz opis scen. Sprawdź normalizację kwaternionów i trajektorie przegubów. Sprawdź mosty ROS 2 w obu trybach symulacji, w tym Gazebo Transport i przekazywanie między domenami ROS 2. |
-| 0.7.0 | Versioned scenario interchange, physical device adapters and FreeRTOS with micro-ROS. Validate Linux/Windows samples and run hardware-in-the-loop tests. | Wersjonowana wymiana scenariuszy, adaptery urządzeń fizycznych i FreeRTOS z micro-ROS. Sprawdź przykłady na Linuxie i Windows oraz wykonaj testy z rzeczywistym sprzętem w pętli. |
-| 0.8.0 | Profile batch 2D and 3D workloads, DDS and ROS 2 transport, and FreeRTOS resource use on reference platforms. | Profiluj zadania wsadowe 2D i 3D, transport DDS i ROS 2 oraz zużycie zasobów FreeRTOS na platformach odniesienia. |
-| 0.9.0 | Release candidate, API review, migration guide, cross-platform replay and failure recovery across Ethernet, ROS 2 and device adapters. | Kandydat wydania, przegląd API, instrukcja migracji, odtwarzanie na różnych platformach oraz powrót do pracy po awariach Ethernetu, ROS 2 i adapterów urządzeń. |
-| 1.0.0 | Release stable Rust and Ruby APIs with versioned DDS schemas, a tested interoperability matrix, bilingual documentation and benchmark baselines. | Wydaj stabilne API Rust i Ruby z wersjonowanymi schematami DDS, macierzą zweryfikowanej interoperacyjności, dokumentacją PL/EN i pomiarami odniesienia. |
+| 0.1.0 | Versioned DDS types, Rust/Ruby node API and graph discovery. Add 2D reference frames, differential drive and trajectories with analytical straight-line and turn tests. | Wersjonowane typy DDS, API węzłów Rust/Ruby i wykrywanie grafu. Dodaj układy 2D, napęd różnicowy i trajektorie z testami analitycznymi ruchu prostego i obrotu. |
+| 0.2.0 | Distributed topics, services and actions with feedback, cancellation and timeouts. Add mass, inertia, friction and contact, and verify rest, rebound and numerical convergence. | Rozproszone tematy, usługi i akcje z informacją zwrotną, anulowaniem i limitami czasu. Dodaj masę, bezwładność, tarcie i kontakt. Sprawdź spoczynek, odbicie i zbieżność. |
+| 0.3.0 | Parameter management, component lifecycle, launch, namespaces and remapping. Add simulated encoders and range sensors with seeded noise, latency and repeatability checks. | Parametry, cykl życia komponentów, uruchamianie, przestrzenie nazw i przekierowania. Dodaj symulowane enkodery i dalmierze z szumem, opóźnieniem i testami powtarzalności. |
+| 0.4.0 | Native transform tree and clocks, diagnostics, graph CLI and recording/replay. Add controller and hardware interfaces and verify trajectory tracking in both simulators. | Własne drzewo transformacji i zegary, diagnostyka, CLI grafu oraz zapis i odtwarzanie. Dodaj interfejsy regulatorów i sprzętu. Sprawdź śledzenie trajektorii w obu symulatorach. |
+| 0.5.0 | Harden project-wide DDS and Ethernet IPv4/IPv6 with TCP/UDP. Validate discovery, QoS, bounded queues and the four IP/transport pairs. Add package manifests and dependency resolution. | Ustabilizuj DDS dla całego projektu oraz Ethernet IPv4/IPv6 z TCP/UDP. Zweryfikuj wykrywanie, QoS, limity kolejek i cztery pary IP/transport. Dodaj manifesty pakietów i rozwiązywanie zależności. |
+| 0.6.0 | Add 3D bodies, joints, scene description and robot-model import. Verify quaternion normalization and joint trajectories. Add visualization and optional ROS 2 bridges for both simulation modes. | Dodaj bryły 3D, przeguby, opis scen i import modeli robotów. Sprawdź normalizację kwaternionów i trajektorie. Dodaj wizualizację i opcjonalne mosty ROS 2 dla obu trybów symulacji. |
+| 0.7.0 | Introduce CANopen and Modbus TCP adapters, a standalone FreeRTOS XRCE-DDS integration and hardware-in-the-loop tests. Version scenario interchange and verify samples on Linux and Windows. | Wprowadź adaptery CANopen i Modbus TCP, samodzielną integrację XRCE-DDS z FreeRTOS i testy ze sprzętem w pętli. Wersjonuj format scenariuszy i sprawdź przykłady na Linuxie i Windows. |
+| 0.8.0 | Deliver reference mobile navigation and arm motion planning. Benchmark 2D/3D simulation, DDS, bridge overhead and FreeRTOS resource use. | Dostarcz referencyjną nawigację robota mobilnego i planowanie ruchu manipulatora. Zmierz symulację 2D/3D, DDS, narzut mostów i zużycie zasobów FreeRTOS. |
+| 0.9.0 | Migrate reference ROS workloads, audit API compatibility and check recording, failure recovery and replay across platforms. Run the standalone acceptance suite for the release candidate. | Przenieś referencyjne aplikacje ROS, sprawdź zgodność API, zapis i odtwarzanie oraz powrót po awarii na różnych platformach. Uruchom samodzielny zestaw odbioru kandydata wydania. |
+| 1.0.0 | Ship the standalone platform with stable Rust/Ruby APIs, DDS schemas, packages, migration guides and the published parity matrix for reference deployments. | Wydaj samodzielną platformę ze stabilnym API Rust/Ruby, schematami DDS, pakietami, instrukcjami migracji i macierzą pokrycia dla wdrożeń referencyjnych. |
+| 1.x | Expand coverage to additional robot types, device drivers and ROS packages. Prioritize gaps using the published matrix and add migrated reference deployments. | Rozszerzaj pokrycie o kolejne typy robotów, sterowniki i pakiety ROS. Ustalaj kolejność na podstawie macierzy i dodawaj kolejne wdrożenia referencyjne. |
+
+## ROS replacement scope / Zakres zastąpienia ROS
+
+| ROS capability | Native replacement and acceptance | Natywny odpowiednik i odbiór |
+| --- | --- | --- |
+| Nodes, topics, services and actions | Rust runtime and Ruby scripting for typed messaging, request/reply, cancellable tasks with feedback, discovery, namespaces and QoS. Test cross-process operation over DDS. | Runtime Rust i skrypty Ruby obsługują typowane wiadomości, żądania i odpowiedzi, anulowalne zadania z postępem, wykrywanie, przestrzenie nazw i QoS. Sprawdź działanie między procesami przez DDS. |
+| Parameters, lifecycle, launch and packages | Typed parameters with validation and change events, component states, declarative launch, remapping, package manifests and dependency resolution. Verify startup, shutdown and restart of a multi-node deployment. | Typowane parametry z walidacją i zdarzeniami zmian, stany komponentów, deklaratywne uruchamianie, przekierowanie nazw, manifesty i zależności. Sprawdź start, zamknięcie i restart wielu węzłów. |
+| Transforms, time, recordings and operator tools | Timestamped static/dynamic transforms, time lookup, wall and simulation clocks, recording and replay with versioned schemas, graph CLI, diagnostics and visualization. | Statyczne i dynamiczne transformacje ze znacznikami czasu, odczyt transformacji dla podanego czasu, zegar rzeczywisty i zegar symulacji, zapis i odtwarzanie z wersjonowaniem schematów, CLI grafu, diagnostyka i wizualizacja. |
+| Robot models, control and devices | Import supported URDF features, map joint and sensor state through common device interfaces, and exercise the same controllers in simulation and on reference hardware. | Import wspieranego zakresu URDF, wspólne interfejsy stanów przegubów i czujników oraz te same regulatory w symulacji i na sprzęcie referencyjnym. |
+| Mobile navigation and manipulation | Mobile localization, map handling, route planning and obstacle avoidance. Arm kinematics, collision-aware motion planning and trajectory execution. Validate one reference project in each domain. | Lokalizacja, obsługa map, wyznaczanie trasy i omijanie przeszkód dla robota mobilnego. Kinematyka manipulatora, planowanie ruchu z uwzględnieniem kolizji i wykonanie trajektorii. Sprawdź po jednym projekcie referencyjnym. |
+| Compatibility and migration | Publish a matrix of features, supported message and file formats, translation limits and evidence. Migrate selected ROS 2 interfaces, launch configurations and recordings. Track selected ROS 1 migrations as separate matrix entries. | Opublikuj macierz funkcji, obsługiwanych formatów wiadomości i plików, ograniczeń tłumaczenia oraz wyników testów. Przenieś wybrane interfejsy, konfiguracje uruchomieniowe i nagrania z ROS 2. Wybrane migracje z ROS 1 śledź osobno. |
+
+The 1.0 acceptance suite must run the reference mobile robot and arm projects in a clean environment with zero ROS packages or processes. Run the same application scripts against ideal simulation, physics-based simulation and the supported hardware profile. Compare mission outcomes, agreed physical tolerances, recovery and replay against the reference runs. Run bridge compatibility in a separate CI job that installs ROS tools.
+
+Zestaw odbiorczy 1.0 ma uruchomić referencyjnego robota mobilnego i manipulator w czystym środowisku bez pakietów i procesów ROS. Uruchom te same skrypty w symulacji idealnej, fizycznej i na obsługiwanym profilu sprzętowym. Porównaj wykonanie zadań, tolerancje fizyczne, powrót po awarii i odtwarzanie z przebiegami odniesienia. Zgodność mostów sprawdzaj w osobnym zadaniu CI z narzędziami ROS.
 
 ## Communications and devices / Komunikacja i urządzenia
 
@@ -26,13 +46,13 @@ DDS to wspólna warstwa wymiany komend, stanu, telemetrii i diagnostyki. API Rus
 | --- | --- | --- |
 | DDS / DDSI-RTPS | Use versioned typed topics and DDSI-RTPS interoperability tests with two target implementations, initially Cyclone DDS and Fast DDS. Declare compatible QoS per topic, including reliability, history depth, deadlines and command expiry. Exercise discovery, restart and queue limits. | Użyj wersjonowanych tematów o zdefiniowanych typach. Sprawdź interoperacyjność DDSI-RTPS między Cyclone DDS i Fast DDS. Określ niezawodność, głębokość historii, terminy i ważność komend. Sprawdź wykrywanie, restart i limity kolejek. |
 | Ethernet | Test IPv4/TCP, IPv4/UDP, IPv6/TCP and IPv6/UDP on Linux and Windows. Verify TCP message framing and reconnects, UDP datagram limits and behaviour under loss, and operation over real Ethernet in hardware tests. Document the DDS backend's supported transports and discovery settings separately. | Przetestuj IPv4/TCP, IPv4/UDP, IPv6/TCP i IPv6/UDP na Linuxie i Windows. Sprawdź ramkowanie i ponowne połączenie TCP, rozmiar datagramów i utratę UDP oraz rzeczywisty Ethernet na stanowisku sprzętowym. Osobno opisz transporty i ustawienia wykrywania dostępne w wybranym DDS. |
-| ROS 2 bridges | Define an adapter interface for multiple bridges. Target a native RoboticRuby–ROS 2 bridge, Gazebo Transport via `ros_gz_bridge`, and ROS 2 domain forwarding via `domain_bridge`. Test each mapped topic type, direction, namespace, QoS and time source. Run the bridge contract against both simulator modes and check `/clock` where simulation time is enabled. | Zdefiniuj interfejs wielu mostów. Zaplanuj własny most RoboticRuby–ROS 2, most Gazebo Transport przez `ros_gz_bridge` oraz przekazywanie między domenami przez `domain_bridge`. Sprawdź typy wiadomości, kierunek, przestrzeń nazw, QoS i źródło czasu, w tym `/clock` przy czasie symulacji. |
+| ROS 2 bridges | Define an adapter interface for multiple bridges. Ship an optional RoboticRuby–ROS 2 migration adapter. Test Gazebo via `ros_gz_bridge` and cross-domain ROS 2 routing via `domain_bridge`. The built-in simulator runs directly on RoboticRuby. Test each mapped topic type, direction, namespace, QoS and time source. Run the bridge contract against both simulator modes and check `/clock` where simulation time is enabled. | Zdefiniuj interfejs wielu mostów. Udostępnij opcjonalny adapter migracyjny RoboticRuby–ROS 2. Sprawdź Gazebo przez `ros_gz_bridge` i przekazywanie między domenami ROS 2 przez `domain_bridge`. Wbudowany symulator działa bezpośrednio w RoboticRuby. Sprawdź typy wiadomości, kierunek, przestrzeń nazw, QoS i źródło czasu, w tym `/clock` przy czasie symulacji. |
 | Physical devices | Map encoders, sensors and actuators into the same Rust types through protocol adapters. Start with CANopen over CAN and Modbus TCP over Ethernet. Validate units, feedback, timeouts, safe output on link loss and reconnection on a hardware-in-the-loop bench. Select one supported device per protocol for the release matrix. | Mapuj enkodery, czujniki i napędy do wspólnych typów Rust przez adaptery. Zacznij od CANopen przez CAN i Modbus TCP przez Ethernet. Sprawdź jednostki, sprzężenie zwrotne, limity czasu, bezpieczny stan po utracie łącza i ponowne połączenie na stanowisku sprzętowym. Dobierz po jednym urządzeniu do macierzy testów dla każdego protokołu. |
-| FreeRTOS | Start with one supported Ethernet-capable board and a micro-ROS client on FreeRTOS. Connect it to the host DDS domain through a Micro XRCE-DDS Agent over UDP. Verify telemetry, command acknowledgement, watchdog behaviour, agent restart and memory budgets. | Zacznij od jednej wspieranej płytki z Ethernetem i klientem micro-ROS na FreeRTOS. Połącz ją z domeną DDS hosta przez agenta Micro XRCE-DDS po UDP. Sprawdź telemetrię, potwierdzanie komend, układ nadzorczy, restart agenta i zużycie pamięci. |
+| FreeRTOS | Start with one Ethernet-capable FreeRTOS board and a DDS-XRCE client. Connect it over UDP to a standalone XRCE-DDS agent on the host. The agent publishes into the DDS domain. Keep micro-ROS as an optional compatibility profile. Verify telemetry, command acknowledgement, watchdog behaviour, agent restart and memory budgets. | Zacznij od jednej płytki FreeRTOS z Ethernetem i klientem DDS-XRCE. Połącz ją przez UDP z samodzielnym agentem XRCE-DDS na hoście. Agent publikuje dane w domenie DDS. Zachowaj micro-ROS jako opcjonalny profil zgodności. Sprawdź telemetrię, potwierdzanie komend, układ nadzorczy, restart agenta i zużycie pamięci. |
 
 Use the [ROC2 source inventory](docs/roc2-inventory.md) as a reference for CAN frame handling, queueing and message assembly. Validate each new adapter against its own documented protocol. / Wykorzystaj inwentarz ROC2 przy obsłudze ramek CAN, kolejek i składaniu wiadomości. Weryfikuj każdy adapter zgodnie z dokumentacją jego protokołu.
 
-References / Źródła — [OMG DDS](https://www.omg.org/spec/DDS/) · [OMG DDSI-RTPS](https://www.omg.org/spec/DDSI-RTPS/) · [Gazebo ROS 2 integration](https://gazebosim.org/docs/harmonic/ros2_integration/) · [ROS 2 domain_bridge](https://github.com/ros2/domain_bridge) · [micro-ROS for FreeRTOS](https://github.com/micro-ROS/freertos_apps)
+References / Źródła — [OMG DDS](https://www.omg.org/spec/DDS/) · [OMG DDSI-RTPS](https://www.omg.org/spec/DDSI-RTPS/) · [Gazebo ROS 2 integration](https://gazebosim.org/docs/harmonic/ros2_integration/) · [ROS 2 domain_bridge](https://github.com/ros2/domain_bridge) · [micro-ROS for FreeRTOS](https://github.com/micro-ROS/freertos_apps) · [ROS 2 core concepts](https://docs.ros.org/en/jazzy/Concepts/Basic.html)
 
 ## Mathematics and physical models / Matematyka i modele fizyczne
 
@@ -58,6 +78,7 @@ PL — Po pięciu krokach 0,1 s wysokość spada z 10 m do 9 m w trybie idealnym
 | Quickstart / Pierwsze uruchomienie | Install, compile the Ruby extension and run one scenario in both environments. / Instalacja, budowa rozszerzenia i pierwszy scenariusz w obu trybach. |
 | Rust API and Ruby scripting / API Rust i skrypty Ruby | World configuration, fixed steps, inputs and outputs, units, errors and runnable examples. / Konfiguracja, stały krok, jednostki, błędy i przykłady. |
 | Environment models / Modele środowiska | Equations, hardware assumptions, tolerances, coordinate frames and replay guarantees. / Równania, założenia fizyczne, tolerancje, układy odniesienia i zasady odtwarzania. |
+| Migration / Migracja | Map ROS interfaces, launch configurations, robot models and recordings to native workflows. Maintain a coverage and compatibility matrix with tested examples. / Mapuj interfejsy ROS, konfiguracje uruchomieniowe, modele robotów i nagrania na natywne scenariusze. Prowadź macierz pokrycia i zgodności z przykładami. |
 | Interoperability / Interoperacyjność | DDS QoS profiles, ROS 2 bridge type and clock mappings, Ethernet configuration, device protocol and firmware matrix, and the FreeRTOS build and test guide. / Profile DDS QoS, mapowania typów oraz zegarów mostów ROS 2, konfiguracja Ethernetu, macierz protokołów i firmware oraz instrukcja budowy i testów FreeRTOS. |
 | Testing and benchmarks / Testy i benchmarki | Unit fixtures, Cucumber tags, reference solutions, report fields and reproducibility. / Dane testowe, tagi Cucumber, rozwiązania odniesienia, format pomiarów i odtwarzalność. |
 | Versions / Wydania | Changelog, migration notes, licenses and downloadable assets. / Lista zmian, zasady migracji, licencje i pliki do pobrania. |
@@ -92,6 +113,25 @@ Feature: Environment behaviour exposed to a Ruby script
     Then the subscriber receives the complete payload exactly once
 
   @planned
+  Scenario Outline: Run a migrated robotics workflow on the native runtime
+    Given a clean deployment containing only the RoboticRuby application stack
+    When the operator launches the migrated "<application>" using its Ruby scripts and DDS profiles
+    Then the native graph discovers the declared components
+    And the application completes its mission within the reference tolerances
+    And the operator can record and replay the run with native tools
+
+    Examples:
+      | application       |
+      | mobile navigation |
+      | arm trajectory    |
+
+  @planned
+  Scenario: Cancel an action in the native graph
+    Given a running trajectory action with an active client
+    When the client submits a cancellation request
+    Then the server acknowledges cancellation and reports the terminal action state
+
+  @planned
   Scenario Outline: Exchange typed samples through a ROS 2 simulation bridge
     Given a "<mode>" simulator with a configured ROS 2 bridge and simulation clock
     When a ROS 2 node publishes a command on a mapped topic
@@ -124,7 +164,7 @@ Feature: Environment behaviour exposed to a Ruby script
     And commands with expired timestamps are discarded
 ```
 
-PL — BDD sprawdza prędkość zadaną, swobodny spadek i zachowanie stanu przy błędnej komendzie. Późniejsze wersje sprawdzą pozostawanie bryły w spoczynku na podłożu i dostarczenie złożonej wiadomości do subskrybenta.
+PL — BDD sprawdza prędkość zadaną, swobodny spadek i zachowanie stanu przy błędnej komendzie. Późniejsze wersje sprawdzą kontakt z podłożem, transport, anulowanie akcji, mosty i ponowne połączenie urządzeń. Scenariusze migracyjne sprawdzą natywne uruchamianie, wykonanie zadań, zapis i odtwarzanie.
 
 ## Benchmarks / Benchmarki
 
@@ -135,6 +175,10 @@ PL — Mierz oba tryby w Rust i Ruby przy tym samym obciążeniu. Zapisuj parame
 Measure DDS and bridge latency at p50, p95 and p99, throughput, queue depth, loss and reconnection time. Record payload size, QoS, DDS backend, ROS 2 distribution, IP family and transport. Measure FreeRTOS task jitter and peak RAM on the reference board. Capture one-way latency only where clock synchronization has a measured error bound. Otherwise use round-trip latency.
 
 PL — Mierz opóźnienie DDS i mostów (p50, p95, p99), przepustowość, głębokość kolejek, straty i czas ponownego połączenia. Zapisuj rozmiar danych, QoS, implementację DDS, dystrybucję ROS 2, wersję IP i transport. Na płytce referencyjnej zmierz odchylenia czasowe zadań FreeRTOS i szczytowe użycie RAM. Opóźnienie w jedną stronę mierz przy znanym błędzie synchronizacji zegarów. W pozostałych pomiarach użyj czasu w obie strony.
+
+Compare the migrated RoboticRuby and ROS 2 reference applications on the same host, models, payloads and physical tolerances. Measure startup time, control-loop jitter, CPU, peak memory and mission completion. Report native and bridged configurations separately.
+
+PL — Porównuj przeniesione aplikacje RoboticRuby i ROS 2 na tym samym hoście, z tymi samymi modelami, rozmiarami danych i tolerancjami fizycznymi. Mierz czas startu, odchylenia czasowe pętli sterowania, użycie CPU, szczyt pamięci i wykonanie zadania. Raportuj osobno tryb natywny i tryb z mostem.
 
 ## Issue tracking / Zgłoszenia
 
