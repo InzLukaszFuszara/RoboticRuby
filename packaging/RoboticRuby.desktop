@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=RoboticRuby
+Comment=RoboticRuby compatibility checks and benchmarks
+Exec=roboticruby
+Icon=roboticruby
+Terminal=true
+Categories=Development;Science;

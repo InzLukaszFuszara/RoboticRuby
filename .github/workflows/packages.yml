@@ -1,0 +1,181 @@
+name: Packages
+# Builds the Linux AppImage and Windows EXE previews (#8), runs the packaged
+# compatibility checks and benchmarks against the NeuralRuby and RLearningRuby
+# packages (#10) and publishes a tagged release (#6).
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      neuralruby_release:
+        description: NeuralRuby release tag with the peer packages (empty for the latest release)
+        required: false
+      rlearningruby_release:
+        description: RLearningRuby release tag with the peer packages (empty for the latest release)
+        required: false
+      windows_runner:
+        description: Windows runner label; peer checks need a Vulkan driver
+        required: false
+        default: windows-latest
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Gems the RLearningRuby package loads from the host Ruby on Linux.
+  NEURALRUBY_REF: 07038f31f86f93c4e09045b819b2ed5381e635f9
+  RLEARNINGRUBY_REF: 301863ffce17b88675f8b77f120454c4fb5c93ef
+
+jobs:
+  linux:
+    name: Linux x86_64 AppImage
+    # The oldest supported Ubuntu runner sets the minimum glibc of the AppImage.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: '1'
+      NEURALRUBY_VULKAN_MODE: software
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Install build tools and Mesa Lavapipe
+        run: |
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 install --no-install-recommends -y \
+            libclang-dev libyaml-dev zlib1g-dev libffi-dev libssl-dev libvulkan1 mesa-vulkan-drivers
+          rustup default stable
+      - name: Build the AppImage
+        run: packaging/linux/build-appimage.sh dist
+      - name: Fetch the peer packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          packaging/fetch-peers.sh linux-x86_64.AppImage "$RUNNER_TEMP/peer packages" \
+            '${{ inputs.neuralruby_release }}' '${{ inputs.rlearningruby_release }}' >> "$GITHUB_ENV"
+      - name: Install the host gems used by the peer packages
+        run: |
+          git clone --quiet https://github.com/InzLukaszFuszara/NeuralRuby.git "$RUNNER_TEMP/NeuralRuby"
+          git -C "$RUNNER_TEMP/NeuralRuby" checkout --quiet "$NEURALRUBY_REF"
+          git clone --quiet https://github.com/InzLukaszFuszara/RLearningRuby.git "$RUNNER_TEMP/RLearningRuby"
+          git -C "$RUNNER_TEMP/RLearningRuby" checkout --quiet "$RLEARNINGRUBY_REF"
+          (cd "$RUNNER_TEMP/NeuralRuby" && gem build neural_ruby.gemspec --output "$RUNNER_TEMP/neural_ruby.gem")
+          (cd "$RUNNER_TEMP/RLearningRuby" && gem build rlearning_ruby.gemspec --output "$RUNNER_TEMP/rlearning_ruby.gem")
+          gem install --no-document "$RUNNER_TEMP"/{neural_ruby,rlearning_ruby}.gem
+      - name: Run the packaged checks and benchmarks
+        run: packaging/run-diagnostics.sh "$(ls dist/*.AppImage)" reports/linux-x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-linux-x86_64
+          path: |
+            dist/*.AppImage
+            reports/
+          if-no-files-found: error
+
+  windows:
+    name: Windows x86_64 EXE
+    runs-on: ${{ inputs.windows_runner || 'windows-latest' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Build the EXE
+        shell: pwsh
+        run: |
+          rustup default stable
+          packaging/windows/build-exe.ps1 -OutputDir dist
+      - name: Fetch the peer packages
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          packaging/fetch-peers.sh windows-x86_64.exe "$RUNNER_TEMP/peer packages" \
+            '${{ inputs.neuralruby_release }}' '${{ inputs.rlearningruby_release }}' >> "$GITHUB_ENV"
+      - name: Run the packaged checks and benchmarks
+        shell: bash
+        run: packaging/run-diagnostics.sh "$(ls dist/*.exe)" reports/windows-x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-windows-x86_64
+          path: |
+            dist/*.exe
+            reports/
+          if-no-files-found: error
+
+  summary:
+    name: Verification and version matrix
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          merge-multiple: true
+      - name: Summarize both platforms
+        run: |
+          jq -s '{platforms: map({asset, sha256, platform, ruby, versions, verification, package_startup_ns,
+                    compatibility: .results.compatibility, benchmark: .results.benchmark})}' \
+            reports/*/verification.json | tee version-matrix.json
+          {
+            echo '### Packaged verification'
+            echo
+            echo '| asset | RoboticRuby | NeuralRuby | RLearningRuby | compatibility | benchmark | result |'
+            echo '| --- | --- | --- | --- | --- | --- | --- |'
+            jq -r '.platforms[] | [.asset, .versions.roboticruby, (.versions.neuralruby // "-"),
+              (.versions.rlearningruby // "-"), (.compatibility.error // .compatibility.status),
+              (.benchmark.error // .benchmark.status), .verification] | "| " + join(" | ") + " |"' version-matrix.json
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: version-matrix
+          path: version-matrix.json
+
+  release:
+    name: Publish the GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          merge-multiple: true
+      - name: Require a verified release candidate
+        run: |
+          version=$(ruby -e 'load "lib/robotic_ruby/version.rb"; print RoboticRuby::VERSION')
+          test "$GITHUB_REF_NAME" = "v$version"
+          for report in reports/*/verification.json; do
+            jq -e '.verification == "verified"' "$report" > /dev/null ||
+              { echo "::error::$report is $(jq -r .verification "$report")"; exit 1; }
+          done
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          mkdir -p release
+          cp dist/*.AppImage dist/*.exe release/
+          (cd release && sha256sum -- *.AppImage *.exe > SHA256SUMS)
+          tar -czf release/reports.tar.gz reports
+          cp packaging/NOTICE.md release/NOTICE.md
+          tar -czf release/licenses.tar.gz LICENSES packaging/NOTICE.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
+            --title "RoboticRuby $version" --notes-file "docs/release-notes-$version.md" release/*

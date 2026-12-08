@@ -1,0 +1,6 @@
+#!/bin/sh
+# Starts the bundled Ruby without RubyGems state from the host, so GEM_HOME, GEM_PATH
+# and RUBYLIB stay unchanged for the NeuralRuby and RLearningRuby child processes.
+here=$(dirname "$(readlink -f "$0")")
+gem_dir="$here/@GEM_DIR@"
+exec "$here/usr/bin/ruby" --disable-gems -I "$gem_dir/lib" "$gem_dir/exe/roboticruby" "$@"

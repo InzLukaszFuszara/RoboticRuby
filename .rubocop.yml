@@ -17,3 +17,10 @@ Naming/FileName:
 
 Metrics/MethodLength:
   Max: 15
+
+Metrics/AbcSize:
+  Max: 18
+
+Metrics/ClassLength:
+  Exclude:
+    - 'test/**/*'

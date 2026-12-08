@@ -135,7 +135,7 @@ PL — Po pięciu krokach 0,1 s wysokość spada z 10 m do 9 m w trybie idealnym
 
 ## BDD skeleton / Szkielet BDD
 
-The first two behaviours run via [Cucumber](features/vertical.feature). Planned scenarios use the same Rust engine through the Ruby scripting entry point.
+The vertical behaviours, rejected input and configuration run via [Cucumber](features/vertical.feature). The packaged checks run in [features/diagnostics.feature](features/diagnostics.feature) against stand-ins for the peer packages, and the package workflow repeats them with the real packages. Planned scenarios use the same Rust engine through the Ruby scripting entry point.
 
 ```gherkin
 Feature: Environment behaviour exposed to a Ruby script
@@ -175,7 +175,6 @@ Feature: Environment behaviour exposed to a Ruby script
       | mobile navigation |
       | arm trajectory    |
 
-  @planned
   Scenario Outline: Run packaged compatibility checks and benchmarks
     Given the RoboticRuby package and both peer executables for "<platform>"
     And both executable path environment variables point to those binaries
@@ -233,7 +232,7 @@ Feature: Environment behaviour exposed to a Ruby script
     And commands with expired timestamps are discarded
 ```
 
-PL — BDD sprawdza prędkość zadaną, swobodny spadek i zachowanie stanu przy błędnej komendzie. Późniejsze wersje sprawdzą kontakt z podłożem, transport, anulowanie akcji, mosty i ponowne połączenie urządzeń. Scenariusze migracyjne sprawdzą natywne uruchamianie, wykonanie zadań, zapis i odtwarzanie.
+PL — BDD sprawdza prędkość zadaną, swobodny spadek, zachowanie stanu przy błędnej komendzie i konfiguracji oraz program diagnostyczny z pakietami. Późniejsze wersje sprawdzą kontakt z podłożem, transport, anulowanie akcji, mosty i ponowne połączenie urządzeń. Scenariusze migracyjne sprawdzą natywne uruchamianie, wykonanie zadań, zapis i odtwarzanie.
 
 ## Benchmarks / Benchmarki
 
@@ -251,6 +250,6 @@ PL — Porównuj przeniesione aplikacje RoboticRuby i ROS 2 na tym samym hoście
 
 ## Issue tracking / Zgłoszenia
 
-Track implementation and acceptance in [GitHub Issues](https://github.com/InzLukaszFuszara/RoboticRuby/issues). The [roadmap issue form](.github/ISSUE_TEMPLATE/roadmap.yml) captures target version, API, model and acceptance criteria. The initial [issue backlog](docs/issue-backlog.md) gives the scope of each work item.
+Track implementation and acceptance in [GitHub Issues](https://github.com/InzLukaszFuszara/RoboticRuby/issues). The [roadmap issue form](.github/ISSUE_TEMPLATE/roadmap.yml) captures target version, API, model and acceptance criteria. The initial [issue backlog](docs/issue-backlog.md) gives the scope of each work item. The [packaged CLI contract](docs/cli-contract.md) defines commands, report fields and exit codes for the 0.0.1 packages.
 
 PL — Zgłoszenia zawierają wersję docelową, kontrakt API, jednostki i równania, scenariusz BDD oraz wpływ na benchmarki.
