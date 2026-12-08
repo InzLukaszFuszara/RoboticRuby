@@ -53,6 +53,35 @@ fn main() -> Result<(), roboticruby::SimulationError> {
 }
 ```
 
+## MuJoCo backend
+
+RoboticRuby can step simulations with [MuJoCo](https://mujoco.org/) 3.17.0 through the [`mujoco-rs`](https://crates.io/crates/mujoco-rs) Rust binding. The backend is optional; the default build does not need MuJoCo. Download the official Linux x86_64 build, which is checked against its SHA-256, and build with it:
+
+```sh
+eval "export $(scripts/install-mujoco.sh)"
+cargo test -p roboticruby --features mujoco
+ROBOTICRUBY_MUJOCO=1 bundle exec rake compile
+```
+
+For the gem, set the same two variables for `gem install`. On Linux and macOS the extension records the MuJoCo library directory, so no `LD_LIBRARY_PATH` is needed. `RoboticRuby::MuJoCo.available?` and `RoboticRuby::MuJoCo.version` report the backend.
+
+```ruby
+require 'robotic_ruby'
+
+# The vertical body from release 0.0.1, stepped by MuJoCo with RK4. The command is a force in N.
+world = RoboticRuby::World.new(:mujoco, 10.0, 0.1, mass: 2.0)
+5.times { world.step(0.0) }
+p world.state  # {time_s: 0.5, height_m: 8.77416875, velocity_m_s: -4.903325}
+
+# Any MJCF model: one control per actuator, observations in SI units.
+pendulum = RoboticRuby::MuJoCo::Simulation.new(path: 'tests/fixtures/pendulum.xml')
+p pendulum.dimensions    # {nq: 1, nv: 1, nu: 1}
+pendulum.step([0.5])     # => {time_s: 0.002, qpos: [...], qvel: [...], ctrl: [0.5]}
+pendulum.reset           # keyframe "initial", or the model's default state
+```
+
+`Simulation.new` takes `path:` or `xml:`. An invalid model, a wrong number of controls or a nonfinite control raises `ArgumentError`. So does a step after which MuJoCo would reset the state or zero a control (values beyond 1e10); the previous state is kept. Without the backend, `World.new(:mujoco, ...)` and `Simulation.new` raise `RoboticRuby::BackendUnavailable`. In Rust the same API is `roboticruby::mujoco::Simulation` and `Environment::Mujoco`. MuJoCo prints its warnings and writes them to `MUJOCO_LOG.TXT` in the working directory.
+
 ## Ruby gem
 
 The gem compiles its Rust extension during installation. Build and install it from a checkout, then load it from any directory:
@@ -122,5 +151,7 @@ RoboticRuby to symulator robotyczny z API w Rust. Użytkownik pisze skrypty w Ru
 W trybie idealnym (`:ideal`) argument `step` to zadana prędkość w m/s. W trybie fizycznym (`:physical`) to siła działająca w górę w N. Silnik uwzględnia masę (domyślnie 1 kg), grawitację (domyślnie 9,80665 m/s²) i stały krok czasu. Wysokość jest w metrach, dodatnia w górę, a prędkość początkowa wynosi zero. `World#state` i `World#step` zwracają `{time_s:, height_m:, velocity_m_s:}`, a w Rust `State { time_s, height_m, velocity_m_s }`. Błędna konfiguracja lub komenda kończy się `ArgumentError` w Ruby albo `SimulationError` w Rust, a świat zachowuje poprzedni stan. Kontakt z podłożem pojawi się w wersji 0.2.0.
 
 Pierwsze uruchomienie: `bundle install`, `bundle exec rake compile`, `ruby -I lib examples/vertical.rb`. Gem instaluje się poleceniami `gem build robotic_ruby.gemspec` i `gem install ./robotic_ruby-0.0.1.gem`. Ten sam skrypt może zaimportować `robotic_ruby`, `neural_ruby` i `rlearning_ruby` w dowolnej kolejności. Sprawdza to `scripts/interop_check.rb`.
+
+Opcjonalny backend MuJoCo 3.17.0 działa przez binding Rust `mujoco-rs`. `scripts/install-mujoco.sh` pobiera i sprawdza oficjalną bibliotekę, a `ROBOTICRUBY_MUJOCO=1` włącza backend przy budowie rozszerzenia. `RoboticRuby::World.new(:mujoco, ...)` liczy ten sam ruch pionowy metodą RK4 i daje te same wyniki co tryb fizyczny. `RoboticRuby::MuJoCo::Simulation` wczytuje dowolny model MJCF, wykonuje kroki ze sterowaniem i wraca do stanu początkowego. Bez backendu oba wywołania kończą się błędem `RoboticRuby::BackendUnavailable`.
 
 Pakiety AppImage i EXE zawierają Ruby, gem z rozszerzeniem i program `roboticruby`. Polecenia `version` i `simulate` działają samodzielnie. Przed `compatibility` i `benchmark` ustaw `NEURALRUBY_EXECUTABLE` i `RLEARNINGRUBY_EXECUTABLE` na ścieżki do pakietów NeuralRuby i RLearningRuby dla tej samej platformy. Brak zmiennej, zła ścieżka, niewspierana wersja albo błąd programu kończą się nazwanym błędem i niezerowym kodem. Szczegóły zawiera [kontrakt CLI](docs/cli-contract.md). Kod jest na licencji GPL-3.0-only, a dokumentacja na CC BY-SA 4.0.

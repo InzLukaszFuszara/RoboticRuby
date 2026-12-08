@@ -7,7 +7,8 @@ module RoboticRuby
   EARTH_GRAVITY = 9.80665
 
   # Fixed-step vertical simulation. In :ideal mode the step command is a velocity
-  # in m/s. In :physical mode it is an applied force in N.
+  # in m/s. In :physical and :mujoco modes it is an applied force in N; :mujoco steps
+  # the physical model with MuJoCo and raises BackendUnavailable without that backend.
   class World
     attr_reader :mode
 
@@ -29,3 +30,4 @@ module RoboticRuby
 end
 
 require_relative 'robotic_ruby/vertical_scenario'
+require_relative 'robotic_ruby/mujoco'

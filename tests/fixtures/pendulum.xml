@@ -1,0 +1,16 @@
+<!-- Reference model for the MuJoCo backend: a damped pendulum with one torque motor. -->
+<mujoco model="roboticruby-pendulum">
+  <option timestep="0.002" gravity="0 0 -9.80665" integrator="RK4"/>
+  <worldbody>
+    <body name="link" pos="0 0 1">
+      <joint name="hinge" type="hinge" axis="0 1 0" damping="0.05"/>
+      <geom type="capsule" fromto="0 0 0 0 0 -0.5" size="0.02" mass="1"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="torque" joint="hinge" gear="1" ctrllimited="true" ctrlrange="-2 2"/>
+  </actuator>
+  <keyframe>
+    <key name="initial" qpos="0.3" qvel="0"/>
+  </keyframe>
+</mujoco>

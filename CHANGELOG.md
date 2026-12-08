@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added / Dodano
+
+- Optional MuJoCo 3.17.0 backend through the `mujoco-rs` binding (Cargo feature `mujoco`, `ROBOTICRUBY_MUJOCO=1` for the gem). It covers `roboticruby::mujoco::Simulation` and `RoboticRuby::MuJoCo::Simulation` for MJCF models, and `Environment::Mujoco` and `World.new(:mujoco, ...)` for the vertical body. `BackendUnavailable` is raised when the backend is missing, and a CI job runs against the official MuJoCo build. / Opcjonalny backend MuJoCo przez binding Rust.
+
 ## [0.0.1] - unreleased
 
 ### Added / Dodano

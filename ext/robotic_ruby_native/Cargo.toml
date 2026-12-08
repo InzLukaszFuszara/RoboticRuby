@@ -7,6 +7,10 @@ license = "GPL-3.0-only"
 [lib]
 crate-type = ["cdylib"]
 
+[features]
+# Built when ROBOTICRUBY_MUJOCO=1 is set for `rake compile` or `gem install`.
+mujoco = ["roboticruby/mujoco"]
+
 [dependencies]
 magnus = "0.8"
 roboticruby = { path = "../.." }
