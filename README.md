@@ -140,7 +140,7 @@ Run `cargo bench --locked -p roboticruby --bench vertical` and `bundle exec ruby
 - [CI runs](https://github.com/InzLukaszFuszara/RoboticRuby/actions/workflows/ci.yml) store benchmark reports in the `benchmark-results` artifact and gem and interoperability reports.
 - [Package runs](https://github.com/InzLukaszFuszara/RoboticRuby/actions/workflows/packages.yml) store the AppImage, EXE, verification reports and version matrix.
 - [Roadmap, equations, documentation outline and BDD scenarios](ROADMAP.md) · [CLI contract](docs/cli-contract.md) · [Changelog](CHANGELOG.md) · [0.0.1 release notes](docs/release-notes-0.0.1.md)
-- [ROC2 source inventory](docs/roc2-inventory.md) · [GitHub Issues](https://github.com/InzLukaszFuszara/RoboticRuby/issues)
+- [ROC2 source inventory](docs/roc2-inventory.md) · [ROS 2 source inventory](docs/ros2-inventory.md) · [GitHub Issues](https://github.com/InzLukaszFuszara/RoboticRuby/issues)
 
 Code and tests use [GPL-3.0-only](LICENSES/GPL-3.0-only.txt). Documentation uses [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). SPDX annotations are in `REUSE.toml`. Licenses of the Ruby runtime and libraries bundled in the packages are listed in [packaging/NOTICE.md](packaging/NOTICE.md).
 
