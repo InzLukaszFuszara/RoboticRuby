@@ -8,7 +8,7 @@ RoboticRuby ma zastąpić ROS jako środowisko uruchomieniowe i deweloperskie ro
 
 | Version | Scope and acceptance gate | Zakres i kryterium odbioru |
 | --- | --- | --- |
-| 0.0.1 | Rust core, Ruby native extension, scriptable vertical simulation, two environments, bilingual docs and CI. Check free fall, velocity tracking and rejected input through observable state. Save both language benchmarks and publish the first AppImage and Windows EXE previews. | Rdzeń Rust, rozszerzenie Ruby, ruch pionowy w dwóch środowiskach, dokumentacja PL/EN i CI. Sprawdź spadek, zadaną prędkość, błędne wejście, zapisz benchmarki i opublikuj pierwsze testowe pakiety AppImage i Windows EXE. |
+| 0.0.1 | Rust core, Ruby gem with a native extension, scriptable vertical simulation, two environments, bilingual docs and CI. Check free fall, velocity tracking and rejected input through observable state. Save Rust and Ruby baselines and publish the first AppImage and Windows EXE previews with compatibility tests and benchmarks. | Rdzeń Rust, gem Ruby z rozszerzeniem natywnym, ruch pionowy w dwóch środowiskach, dokumentacja PL/EN i CI. Sprawdź spadek, zadaną prędkość, błędne wejście, zapisz wyniki Rust i Ruby oraz opublikuj pakiety testowe AppImage i Windows EXE z testami kompatybilności i benchmarkami. |
 | 0.1.0 | Versioned DDS types, Rust/Ruby node API and graph discovery. Add 2D reference frames, differential drive and trajectories with analytical straight-line and turn tests. | Wersjonowane typy DDS, API węzłów Rust/Ruby i wykrywanie grafu. Dodaj układy 2D, napęd różnicowy i trajektorie z testami analitycznymi ruchu prostego i obrotu. |
 | 0.2.0 | Distributed topics, services and actions with feedback, cancellation and timeouts. Add mass, inertia, friction and contact, and verify rest, rebound and numerical convergence. | Rozproszone tematy, usługi i akcje z informacją zwrotną, anulowaniem i limitami czasu. Dodaj masę, bezwładność, tarcie i kontakt. Sprawdź spoczynek, odbicie i zbieżność. |
 | 0.3.0 | Parameter management, component lifecycle, launch, namespaces and remapping. Add simulated encoders and range sensors with seeded noise, latency and repeatability checks. | Parametry, cykl życia komponentów, uruchamianie, przestrzenie nazw i przekierowania. Dodaj symulowane enkodery i dalmierze z szumem, opóźnieniem i testami powtarzalności. |
@@ -21,24 +21,41 @@ RoboticRuby ma zastąpić ROS jako środowisko uruchomieniowe i deweloperskie ro
 | 1.0.0 | Ship the standalone platform with stable Rust/Ruby APIs, DDS schemas, stable AppImage and Windows EXE packages, migration guides and the published parity matrix for reference deployments. | Wydaj samodzielną platformę ze stabilnym API Rust/Ruby, schematami DDS, stabilnymi pakietami AppImage i Windows EXE, instrukcjami migracji i macierzą pokrycia dla wdrożeń referencyjnych. |
 | 1.x | Expand coverage to additional robot types, device drivers and ROS packages. Prioritize gaps using the published matrix and add migrated reference deployments. | Rozszerzaj pokrycie o kolejne typy robotów, sterowniki i pakiety ROS. Ustalaj kolejność na podstawie macierzy i dodawaj kolejne wdrożenia referencyjne. |
 
-## Application packages / Pakiety aplikacji
+## Ruby gem and application packages / Gem Ruby i pakiety aplikacji
 
-| Platform / Platforma | Release asset / Plik wydania | Acceptance / Odbiór |
+RoboticRuby ships as a Ruby gem with its native Rust extension. A user script can load the RoboticRuby, NeuralRuby and RLearningRuby gems in the same Ruby process and use their public APIs together. Document and test the supported combinations of gem versions. The base simulator can be loaded on its own.
+
+RoboticRuby jest wydawany jako gem Ruby z natywnym rozszerzeniem Rust. Skrypt użytkownika może zaimportować gemy RoboticRuby, NeuralRuby i RLearningRuby w jednym procesie Ruby i używać ich publicznych API. Dokumentuj i testuj obsługiwane kombinacje wersji gemów. Podstawowy symulator można załadować samodzielnie.
+
+| Platform / Platforma | RoboticRuby release asset / Plik wydania RoboticRuby | Peer binaries / Pakiety współpracujące |
 | --- | --- | --- |
-| Linux x86_64 | `RoboticRuby-<version>-linux-x86_64.AppImage` | Launch from a clean Linux environment and run a Ruby script in both simulator modes. / Uruchom w czystym środowisku Linux i wykonaj skrypt Ruby w obu trybach symulacji. |
-| Windows x86_64 | `RoboticRuby-<version>-windows-x86_64.exe` | Run on a clean Windows system, load the native extension and run the same Ruby script in both modes. / Uruchom w czystym środowisku Windows, załaduj rozszerzenie natywne i wykonaj ten sam skrypt Ruby w obu trybach. |
+| Linux x86_64 | `RoboticRuby-<version>-linux-x86_64.AppImage` | Linux x86_64 AppImages for NeuralRuby and RLearningRuby. / Pakiety AppImage Linux x86_64 dla NeuralRuby i RLearningRuby. |
+| Windows x86_64 | `RoboticRuby-<version>-windows-x86_64.exe` | Windows x86_64 EXEs for NeuralRuby and RLearningRuby. / Pliki EXE Windows x86_64 dla NeuralRuby i RLearningRuby. |
 
-- **0.0.1** — Publish preview packages for the vertical simulator. Each package includes a launcher, the Ruby runtime and the RoboticRuby native extension for its platform. The launcher accepts a path to a user script.
-- **0.9.0** — Test installation or first launch, packaged examples and the standalone release-candidate suite on the documented target systems.
-- **1.0.0** — Publish stable packages and a support matrix for tested operating systems and hardware profiles.
+The two RoboticRuby packages run compatibility checks and benchmarks. Each includes the Ruby runtime, RoboticRuby gem and native extension, and the test and benchmark launcher. Set both variables to the paths of the peer binaries for the current platform.
 
-Build each asset in GitHub Actions from the same versioned source tag. Publish both packages to the matching GitHub Release after smoke tests pass. Attach SHA-256 checksums, license notices, a link to the matching source and English and Polish launch instructions.
+Oba pakiety RoboticRuby uruchamiają testy kompatybilności i benchmarki. Każdy zawiera środowisko Ruby, gem RoboticRuby z rozszerzeniem natywnym oraz program uruchamiający testy i pomiary. Ustaw obie zmienne na ścieżki do plików aplikacji dla bieżącej platformy.
 
-- **0.0.1** — Opublikuj pakiety testowe symulatora ruchu pionowego. Każdy pakiet zawiera program uruchamiający, środowisko Ruby i rozszerzenie natywne RoboticRuby dla danej platformy. Program przyjmuje ścieżkę do skryptu użytkownika.
-- **0.9.0** — Sprawdź instalację lub pierwsze uruchomienie, przykłady z pakietu i testy samodzielnego działania na udokumentowanych systemach docelowych.
-- **1.0.0** — Opublikuj stabilne pakiety oraz macierz sprawdzonych systemów i profili sprzętowych.
+| Environment variable / Zmienna środowiskowa | Value / Wartość |
+| --- | --- |
+| `NEURALRUBY_EXECUTABLE` | Path to the NeuralRuby AppImage or EXE. / Ścieżka do AppImage lub EXE NeuralRuby. |
+| `RLEARNINGRUBY_EXECUTABLE` | Path to the RLearningRuby AppImage or EXE. / Ścieżka do AppImage lub EXE RLearningRuby. |
 
-Buduj oba pakiety w GitHub Actions z tego samego tagu. Dołącz je do odpowiedniego wydania w GitHub Releases po przejściu krótkich testów uruchomieniowych. Dodaj sumy SHA-256, informacje licencyjne, odnośnik do kodu źródłowego i instrukcje uruchomienia PL/EN.
+The launcher invokes each configured binary as a child process with explicit arguments. Specify and version the CLI exchange for version checks, exit status and machine-readable results. Test gem loading in a single Ruby process and test communication with the packaged executables as separate acceptance checks. A missing variable, invalid path, unsupported version or failed child process must produce a named error and a nonzero exit status.
+
+Program uruchamiający wywołuje każdy wskazany plik jako proces potomny i przekazuje jawne argumenty. Opisz i wersjonuj umowę CLI dotyczącą sprawdzania wersji, kodów zakończenia i wyników odczytywanych automatycznie. Osobno sprawdź ładowanie gemów w jednym procesie Ruby oraz komunikację z aplikacjami z pakietów. Brak zmiennej, błędna ścieżka, niewspierana wersja lub błąd procesu potomnego mają zwracać jednoznaczny komunikat i niezerowy kod zakończenia.
+
+- **0.0.1** — Publish preview packages with compatibility checks and benchmarks for the vertical simulator. Run the same Ruby scenario in ideal and physical modes on both platforms. Record the three version numbers, scenario, runner and benchmark settings. Report process startup separately from end-to-end execution.
+- **0.9.0** — Verify the release candidates on clean target systems against the supported combinations of gems and peer binaries.
+- **1.0.0** — Publish stable packages and the tested compatibility matrix for operating systems, hardware profiles and dependency versions.
+
+- **0.0.1** — Opublikuj pakiety testowe z testami kompatybilności i benchmarkami symulatora ruchu pionowego. Uruchom ten sam scenariusz Ruby w trybie idealnym i fizycznym na obu platformach. Zapisz wersje trzech projektów, scenariusz, runner i parametry pomiaru. Raportuj osobno czas startu procesu i czas wykonania całego scenariusza.
+- **0.9.0** — Sprawdź kandydatów na czystych systemach docelowych z obsługiwanymi kombinacjami gemów i pakietów współpracujących.
+- **1.0.0** — Opublikuj stabilne pakiety i macierz zweryfikowanych systemów, profili sprzętowych i wersji zależności.
+
+Build both assets in GitHub Actions from the same versioned source tag. Complete the compatibility and benchmark runs with both peer binaries on the matching platforms. Attach the packages, SHA-256 checksums, license notices, source link, reports and English and Polish instructions to the matching GitHub Release.
+
+Buduj oba pakiety w GitHub Actions z tego samego tagu. Wykonaj testy kompatybilności i benchmarki z oboma pakietami współpracującymi na odpowiednich platformach. Dołącz pakiety, sumy SHA-256, informacje licencyjne, odnośnik do źródeł, raporty i instrukcje PL/EN do odpowiedniego wydania w GitHub Releases.
 
 ## ROS replacement scope / Zakres zastąpienia ROS
 
@@ -143,6 +160,18 @@ Feature: Environment behaviour exposed to a Ruby script
       | application       |
       | mobile navigation |
       | arm trajectory    |
+
+  @planned
+  Scenario Outline: Run packaged compatibility checks and benchmarks
+    Given the RoboticRuby package and both peer executables for "<platform>"
+    And both executable path environment variables point to those binaries
+    When the operator runs compatibility checks and benchmarks
+    Then the report identifies all three versions and records results for both simulation modes
+
+    Examples:
+      | platform       |
+      | Linux x86_64   |
+      | Windows x86_64 |
 
   @planned
   Scenario: Cancel an action in the native graph
