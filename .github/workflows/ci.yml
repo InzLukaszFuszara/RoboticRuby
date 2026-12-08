@@ -2,6 +2,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -11,6 +12,11 @@ permissions:
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  # Peer revisions used for the in-process interoperability check (#9).
+  NEURALRUBY_REF: 07038f31f86f93c4e09045b819b2ed5381e635f9
+  RLEARNINGRUBY_REF: e937d1771ca1b70eea0f99331fb9c5ac26a78751  # v0.0.1
 
 jobs:
   checks:
@@ -46,16 +52,133 @@ jobs:
         run: |
           mkdir -p benchmark-results
           {
-            git rev-parse HEAD
+            echo "commit: $(git rev-parse HEAD)"
+            echo "ref: $GITHUB_REF"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "runner: $RUNNER_NAME ($RUNNER_OS $RUNNER_ARCH, $ImageOS $ImageVersion)"
+            echo
             uname -a
             lscpu
+            echo
             rustc -Vv
+            cargo -V
             ruby -v
+            bundle -v
+            bundle exec gem list rb_sys
           } > benchmark-results/environment.txt
           cargo bench --locked -p roboticruby --bench vertical > benchmark-results/rust.csv
           bundle exec ruby benchmark/vertical.rb > benchmark-results/ruby.csv
+          {
+            echo '### Vertical benchmark (ns/step)'
+            echo
+            echo '| interface | environment | steps | samples | median | p95 |'
+            echo '| --- | --- | --- | --- | --- | --- |'
+            tail -q -n +2 benchmark-results/rust.csv benchmark-results/ruby.csv | tr ',' '|' | sed 's/^/| /; s/$/ |/'
+            echo
+            echo "CPU: $(lscpu | sed -n 's/^Model name: *//p')"
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: benchmark-results
           path: benchmark-results/
+          if-no-files-found: error
+
+  gem:
+    name: Gem in a clean Ruby environment
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Install build tools
+        run: |
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 install --no-install-recommends -y libclang-dev
+          rustup default stable
+      - name: Build and install the gem into an empty GEM_HOME
+        run: |
+          gem build robotic_ruby.gemspec --output "$RUNNER_TEMP/robotic_ruby.gem"
+          export GEM_HOME="$RUNNER_TEMP/gems" GEM_PATH="$RUNNER_TEMP/gems"
+          gem install --no-document "$RUNNER_TEMP/robotic_ruby.gem"
+          echo "GEM_HOME=$GEM_HOME" >> "$GITHUB_ENV"
+          echo "GEM_PATH=$GEM_PATH" >> "$GITHUB_ENV"
+          echo "$GEM_HOME/bin" >> "$GITHUB_PATH"
+      - name: Load the installed gem outside the source tree
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir -p reports
+          ruby "$GITHUB_WORKSPACE/scripts/gem_check.rb" | tee reports/gem-standalone.json
+          ruby "$GITHUB_WORKSPACE/examples/vertical.rb"
+          roboticruby version | tee reports/gem-version.json
+          roboticruby simulate > reports/gem-simulate.json
+          jq -e '.status == "ok" and (.scenarios | length == 2)' reports/gem-simulate.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: robotic_ruby-gem
+          path: |
+            ${{ runner.temp }}/robotic_ruby.gem
+            ${{ runner.temp }}/reports/
+          if-no-files-found: error
+
+  interop:
+    name: Three gems in one Ruby process
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEURALRUBY_VULKAN_MODE: software
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: InzLukaszFuszara/NeuralRuby
+          ref: ${{ env.NEURALRUBY_REF }}
+          path: peers/NeuralRuby
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: InzLukaszFuszara/RLearningRuby
+          ref: ${{ env.RLEARNINGRUBY_REF }}
+          path: peers/RLearningRuby
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Install build tools and Mesa Lavapipe
+        run: |
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 install --no-install-recommends -y \
+            libclang-dev libvulkan1 mesa-vulkan-drivers
+          rustup default stable
+      - name: Build and install the three gems
+        run: |
+          export GEM_HOME="$RUNNER_TEMP/gems" GEM_PATH="$RUNNER_TEMP/gems"
+          gem build robotic_ruby.gemspec --output "$RUNNER_TEMP/robotic_ruby.gem"
+          (cd peers/NeuralRuby && gem build neural_ruby.gemspec --output "$RUNNER_TEMP/neural_ruby.gem")
+          (cd peers/RLearningRuby && gem build rlearning_ruby.gemspec --output "$RUNNER_TEMP/rlearning_ruby.gem")
+          gem install --no-document "$RUNNER_TEMP"/{robotic_ruby,neural_ruby,rlearning_ruby}.gem
+          echo "GEM_HOME=$GEM_HOME" >> "$GITHUB_ENV"
+          echo "GEM_PATH=$GEM_PATH" >> "$GITHUB_ENV"
+      - name: Run the interoperability script in both require orders
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir -p reports
+          GEM_ORDER=robotic_ruby,neural_ruby,rlearning_ruby \
+            ruby "$GITHUB_WORKSPACE/scripts/interop_check.rb" | tee reports/interop-forward.json
+          GEM_ORDER=rlearning_ruby,neural_ruby,robotic_ruby \
+            ruby "$GITHUB_WORKSPACE/scripts/interop_check.rb" | tee reports/interop-reverse.json
+          jq -n --arg neuralruby "$NEURALRUBY_REF" --arg rlearningruby "$RLEARNINGRUBY_REF" \
+            --slurpfile run reports/interop-forward.json \
+            '{ruby: $run[0].ruby, platform: $run[0].platform, versions: $run[0].versions,
+              peer_revisions: {neuralruby: $neuralruby, rlearningruby: $rlearningruby}}' \
+            | tee reports/interop-matrix.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: interop-reports
+          path: ${{ runner.temp }}/reports/
           if-no-files-found: error

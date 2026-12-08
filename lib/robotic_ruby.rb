@@ -1,12 +1,18 @@
 # frozen_string_literal: true
 
+require_relative 'robotic_ruby/version'
 require_relative 'robotic_ruby_native'
 
 module RoboticRuby
   EARTH_GRAVITY = 9.80665
 
+  # Fixed-step vertical simulation. In :ideal mode the step command is a velocity
+  # in m/s. In :physical mode it is an applied force in N.
   class World
+    attr_reader :mode
+
     def initialize(mode, height, step_seconds, mass: 1.0, gravity: EARTH_GRAVITY)
+      @mode = mode.to_sym
       @native = NativeWorld.new(mode.to_s, height, step_seconds, mass, gravity)
     end
 
@@ -21,3 +27,5 @@ module RoboticRuby
     end
   end
 end
+
+require_relative 'robotic_ruby/vertical_scenario'
