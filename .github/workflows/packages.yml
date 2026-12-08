@@ -13,7 +13,7 @@ on:
         description: NeuralRuby release tag with the peer packages (empty for the latest release)
         required: false
       rlearningruby_release:
-        description: RLearningRuby release tag with the peer packages (empty for the latest release)
+        description: RLearningRuby release tag with the peer packages (empty for RLEARNINGRUBY_RELEASE)
         required: false
       windows_runner:
         description: Windows runner label; peer checks need a Vulkan driver
@@ -30,7 +30,9 @@ concurrency:
 env:
   # Gems the RLearningRuby package loads from the host Ruby on Linux.
   NEURALRUBY_REF: 07038f31f86f93c4e09045b819b2ed5381e635f9
-  RLEARNINGRUBY_REF: 301863ffce17b88675f8b77f120454c4fb5c93ef
+  RLEARNINGRUBY_REF: e937d1771ca1b70eea0f99331fb9c5ac26a78751  # v0.0.1
+  # Peer package release checked by default. NeuralRuby uses its latest release.
+  RLEARNINGRUBY_RELEASE: v0.0.1
 
 jobs:
   linux:
@@ -61,7 +63,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           packaging/fetch-peers.sh linux-x86_64.AppImage "$RUNNER_TEMP/peer packages" \
-            '${{ inputs.neuralruby_release }}' '${{ inputs.rlearningruby_release }}' >> "$GITHUB_ENV"
+            '${{ inputs.neuralruby_release }}' '${{ inputs.rlearningruby_release || env.RLEARNINGRUBY_RELEASE }}' >> "$GITHUB_ENV"
       - name: Install the host gems used by the peer packages
         run: |
           git clone --quiet https://github.com/InzLukaszFuszara/NeuralRuby.git "$RUNNER_TEMP/NeuralRuby"
@@ -103,7 +105,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           packaging/fetch-peers.sh windows-x86_64.exe "$RUNNER_TEMP/peer packages" \
-            '${{ inputs.neuralruby_release }}' '${{ inputs.rlearningruby_release }}' >> "$GITHUB_ENV"
+            '${{ inputs.neuralruby_release }}' '${{ inputs.rlearningruby_release || env.RLEARNINGRUBY_RELEASE }}' >> "$GITHUB_ENV"
       - name: Run the packaged checks and benchmarks
         shell: bash
         run: packaging/run-diagnostics.sh "$(ls dist/*.exe)" reports/windows-x86_64

@@ -16,7 +16,7 @@ concurrency:
 env:
   # Peer revisions used for the in-process interoperability check (#9).
   NEURALRUBY_REF: 07038f31f86f93c4e09045b819b2ed5381e635f9
-  RLEARNINGRUBY_REF: 301863ffce17b88675f8b77f120454c4fb5c93ef
+  RLEARNINGRUBY_REF: e937d1771ca1b70eea0f99331fb9c5ac26a78751  # v0.0.1
 
 jobs:
   checks:
