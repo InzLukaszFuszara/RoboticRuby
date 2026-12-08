@@ -85,4 +85,4 @@ PL — Mierz oba tryby w Rust i Ruby przy tym samym obciążeniu. Zapisuj parame
 
 Track implementation and acceptance in [GitHub Issues](https://github.com/InzLukaszFuszara/RoboticRuby/issues). The [roadmap issue form](.github/ISSUE_TEMPLATE/roadmap.yml) captures target version, API, model and acceptance criteria. The initial [issue backlog](docs/issue-backlog.md) gives the scope of each work item.
 
-PL — Zgłoszenia zawierają wersję docelową, kontrakt API, jednostki i równania, scenariusz BDD oraz wpływ na benchmarki. Pakiety osobnego projektu są opisane w [planie wydań NeuralRuby](docs/neuralruby-releases.md).
+PL — Zgłoszenia zawierają wersję docelową, kontrakt API, jednostki i równania, scenariusz BDD oraz wpływ na benchmarki.

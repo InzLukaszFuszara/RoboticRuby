@@ -54,7 +54,6 @@ Run `cargo bench --locked -p roboticruby --bench vertical` and `bundle exec ruby
 
 - [Roadmap, equations, documentation outline and BDD scenarios](ROADMAP.md)
 - [ROC2 source inventory](docs/roc2-inventory.md)
-- [Release packaging for NeuralRuby](docs/neuralruby-releases.md)
 - [GitHub Issues](https://github.com/InzLukaszFuszara/RoboticRuby/issues)
 
 Code and tests use GPL-3.0-only. Documentation uses CC BY-SA 4.0. SPDX annotations are in `REUSE.toml` and license texts are in `LICENSES/`.
