@@ -2,6 +2,12 @@
 
 use std::{error::Error, fmt};
 
+#[cfg(feature = "mujoco")]
+pub mod mujoco;
+
+/// Whether this build includes the MuJoCo backend (Cargo feature `mujoco`).
+pub const MUJOCO_AVAILABLE: bool = cfg!(feature = "mujoco");
+
 /// Earth gravity in metres per second squared.
 pub const EARTH_GRAVITY: f64 = 9.80665;
 
@@ -12,6 +18,9 @@ pub enum Environment {
     Ideal,
     /// The command represents an applied force in newtons.
     Physical { mass_kg: f64, gravity_m_s2: f64 },
+    /// The physical model stepped by MuJoCo with the RK4 integrator. The command is an
+    /// applied force in newtons. Needs the `mujoco` feature.
+    Mujoco { mass_kg: f64, gravity_m_s2: f64 },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -26,6 +35,8 @@ pub enum SimulationError {
     InvalidConfiguration,
     NonFiniteCommand,
     NonFiniteState,
+    /// The environment needs a backend this build does not include.
+    BackendUnavailable,
 }
 
 impl fmt::Display for SimulationError {
@@ -36,6 +47,9 @@ impl fmt::Display for SimulationError {
             }
             Self::NonFiniteCommand => "command must be finite",
             Self::NonFiniteState => "step would produce a nonfinite state",
+            Self::BackendUnavailable => {
+                "MuJoCo backend unavailable: rebuild with the mujoco feature and MuJoCo 3.17.0"
+            }
         };
         formatter.write_str(message)
     }
@@ -48,6 +62,10 @@ pub struct World {
     environment: Environment,
     dt_s: f64,
     state: State,
+    #[cfg(feature = "mujoco")]
+    initial_height_m: f64,
+    #[cfg(feature = "mujoco")]
+    engine: Option<mujoco::Simulation>,
 }
 
 impl World {
@@ -61,6 +79,10 @@ impl World {
             Environment::Physical {
                 mass_kg,
                 gravity_m_s2,
+            }
+            | Environment::Mujoco {
+                mass_kg,
+                gravity_m_s2,
             } => {
                 mass_kg.is_finite()
                     && mass_kg > 0.0
@@ -71,6 +93,9 @@ impl World {
         if !valid_environment || !height_m.is_finite() || !dt_s.is_finite() || dt_s <= 0.0 {
             return Err(SimulationError::InvalidConfiguration);
         }
+        if matches!(environment, Environment::Mujoco { .. }) && !MUJOCO_AVAILABLE {
+            return Err(SimulationError::BackendUnavailable);
+        }
         Ok(Self {
             environment,
             dt_s,
@@ -79,7 +104,34 @@ impl World {
                 height_m,
                 velocity_m_s: 0.0,
             },
+            #[cfg(feature = "mujoco")]
+            initial_height_m: height_m,
+            #[cfg(feature = "mujoco")]
+            engine: Self::engine(environment, height_m, dt_s)?,
         })
+    }
+
+    #[cfg(feature = "mujoco")]
+    fn engine(
+        environment: Environment,
+        height_m: f64,
+        dt_s: f64,
+    ) -> Result<Option<mujoco::Simulation>, SimulationError> {
+        let Environment::Mujoco {
+            mass_kg,
+            gravity_m_s2,
+        } = environment
+        else {
+            return Ok(None);
+        };
+        let xml = mujoco::vertical_mjcf(height_m, dt_s, mass_kg, gravity_m_s2);
+        mujoco::Simulation::from_xml_str(&xml)
+            .map(Some)
+            .map_err(|_| SimulationError::InvalidConfiguration)
+    }
+
+    pub fn environment(&self) -> Environment {
+        self.environment
     }
 
     pub fn state(&self) -> State {
@@ -93,6 +145,7 @@ impl World {
         }
         let dt = self.dt_s;
         let (displacement, velocity) = match self.environment {
+            Environment::Mujoco { .. } => return self.step_mujoco(command),
             Environment::Ideal => (command * dt, command),
             Environment::Physical {
                 mass_kg,
@@ -119,6 +172,32 @@ impl World {
         }
         self.state = next;
         Ok(next)
+    }
+
+    #[cfg(feature = "mujoco")]
+    fn step_mujoco(&mut self, command: f64) -> Result<State, SimulationError> {
+        let initial_height = self.initial_height_m;
+        let engine = self.engine.as_mut().expect("Mujoco worlds own an engine");
+        let snapshot = engine.save_state();
+        let observation = engine
+            .step(&[command])
+            .map_err(|_| SimulationError::NonFiniteState)?;
+        let next = State {
+            time_s: observation.time_s,
+            height_m: initial_height + observation.qpos[0],
+            velocity_m_s: observation.qvel[0],
+        };
+        if !next.height_m.is_finite() || next.time_s <= self.state.time_s {
+            engine.restore_state(&snapshot);
+            return Err(SimulationError::NonFiniteState);
+        }
+        self.state = next;
+        Ok(next)
+    }
+
+    #[cfg(not(feature = "mujoco"))]
+    fn step_mujoco(&mut self, _command: f64) -> Result<State, SimulationError> {
+        Err(SimulationError::BackendUnavailable)
     }
 }
 
@@ -170,6 +249,23 @@ mod tests {
         )
         .unwrap();
         assert_eq!(world.step(2.0 * EARTH_GRAVITY).unwrap().height_m, 10.0);
+    }
+
+    #[test]
+    #[cfg(not(feature = "mujoco"))]
+    fn mujoco_without_the_backend_is_reported() {
+        let environment = Environment::Mujoco {
+            mass_kg: 2.0,
+            gravity_m_s2: EARTH_GRAVITY,
+        };
+        assert_eq!(
+            World::new(environment, 10.0, 0.1).unwrap_err(),
+            SimulationError::BackendUnavailable
+        );
+        assert_eq!(
+            World::new(environment, f64::NAN, 0.1).unwrap_err(),
+            SimulationError::InvalidConfiguration
+        );
     }
 
     #[test]

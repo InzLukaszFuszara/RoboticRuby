@@ -6,6 +6,6 @@ SPDX-FileCopyrightText = "2026 RoboticRuby contributors"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 [[annotations]]
-path = [".gitignore", ".github/**", ".rubocop.yml", "Cargo.toml", "Cargo.lock", "Gemfile", "Gemfile.lock", "Rakefile", "cucumber.yml", "robotic_ruby.gemspec", "benchmark/**", "benches/**", "examples/**", "exe/**", "ext/**", "features/**", "lib/**", "packaging/**", "scripts/**", "src/**", "test/**", "tests/**"]
+path = [".gitignore", ".github/**", ".rubocop.yml", "build.rs", "Cargo.toml", "Cargo.lock", "Gemfile", "Gemfile.lock", "Rakefile", "cucumber.yml", "robotic_ruby.gemspec", "benchmark/**", "benches/**", "examples/**", "exe/**", "ext/**", "features/**", "lib/**", "packaging/**", "scripts/**", "src/**", "test/**", "tests/**"]
 SPDX-FileCopyrightText = "2026 RoboticRuby contributors"
 SPDX-License-Identifier = "GPL-3.0-only"

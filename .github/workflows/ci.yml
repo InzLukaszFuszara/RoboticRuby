@@ -182,3 +182,36 @@ jobs:
           name: interop-reports
           path: ${{ runner.temp }}/reports/
           if-no-files-found: error
+
+  mujoco:
+    name: MuJoCo backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - name: Install build tools and MuJoCo 3.17.0
+        run: |
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 install --no-install-recommends -y libclang-dev pkg-config
+          rustup toolchain install stable --profile minimal --component clippy
+          rustup override set stable
+          scripts/install-mujoco.sh "$RUNNER_TEMP/mujoco" >> "$GITHUB_ENV"
+      - name: Lint and test the Rust backend
+        run: |
+          cargo clippy --locked --workspace --all-targets \
+            --features roboticruby/mujoco,robotic_ruby_native/mujoco -- -D warnings
+          cargo test --locked -p roboticruby --features mujoco
+      - name: Test the Ruby API with MuJoCo
+        env:
+          ROBOTICRUBY_MUJOCO: '1'
+          ROBOTICRUBY_REQUIRE_MUJOCO: '1'
+        run: |
+          bundle exec rake compile
+          bundle exec rake test
+          bundle exec cucumber --tags @mujoco --strict

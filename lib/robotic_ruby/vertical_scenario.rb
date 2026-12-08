@@ -15,11 +15,15 @@ module RoboticRuby
       physical: { command: 0.0, time_s: 0.5, height_m: 8.77416875, velocity_m_s: -4.903325 }
     }.freeze
 
+    # MuJoCo steps the physical model with RK4, which is exact for constant forces.
+    REFERENCE = { ideal: :ideal, physical: :physical, mujoco: :physical }.freeze
+
     module_function
 
     # Runs one mode and returns the observed state with the largest absolute error.
+    # :mujoco needs the MuJoCo backend.
     def run(mode)
-      expected = CASES.fetch(mode)
+      expected = CASES.fetch(REFERENCE.fetch(mode))
       world = World.new(mode, HEIGHT_M, STEP_S, mass: MASS_KG)
       STEPS.times { world.step(expected.fetch(:command)) }
       state = world.state
