@@ -8,7 +8,7 @@ RoboticRuby ma zastąpić ROS jako środowisko uruchomieniowe i deweloperskie ro
 
 | Version | Scope and acceptance gate | Zakres i kryterium odbioru |
 | --- | --- | --- |
-| 0.0.1 | Rust core, Ruby native extension, scriptable vertical simulation, two environments, bilingual docs and CI. Check free fall, velocity tracking and rejected input through observable state. Save both language benchmarks. | Rdzeń Rust, rozszerzenie Ruby, ruch pionowy w dwóch środowiskach, dokumentacja PL/EN i CI. Sprawdź spadek, zadaną prędkość, błędne wejście i zapisz benchmarki. |
+| 0.0.1 | Rust core, Ruby native extension, scriptable vertical simulation, two environments, bilingual docs and CI. Check free fall, velocity tracking and rejected input through observable state. Save both language benchmarks and publish the first AppImage and Windows EXE previews. | Rdzeń Rust, rozszerzenie Ruby, ruch pionowy w dwóch środowiskach, dokumentacja PL/EN i CI. Sprawdź spadek, zadaną prędkość, błędne wejście, zapisz benchmarki i opublikuj pierwsze testowe pakiety AppImage i Windows EXE. |
 | 0.1.0 | Versioned DDS types, Rust/Ruby node API and graph discovery. Add 2D reference frames, differential drive and trajectories with analytical straight-line and turn tests. | Wersjonowane typy DDS, API węzłów Rust/Ruby i wykrywanie grafu. Dodaj układy 2D, napęd różnicowy i trajektorie z testami analitycznymi ruchu prostego i obrotu. |
 | 0.2.0 | Distributed topics, services and actions with feedback, cancellation and timeouts. Add mass, inertia, friction and contact, and verify rest, rebound and numerical convergence. | Rozproszone tematy, usługi i akcje z informacją zwrotną, anulowaniem i limitami czasu. Dodaj masę, bezwładność, tarcie i kontakt. Sprawdź spoczynek, odbicie i zbieżność. |
 | 0.3.0 | Parameter management, component lifecycle, launch, namespaces and remapping. Add simulated encoders and range sensors with seeded noise, latency and repeatability checks. | Parametry, cykl życia komponentów, uruchamianie, przestrzenie nazw i przekierowania. Dodaj symulowane enkodery i dalmierze z szumem, opóźnieniem i testami powtarzalności. |
@@ -17,9 +17,28 @@ RoboticRuby ma zastąpić ROS jako środowisko uruchomieniowe i deweloperskie ro
 | 0.6.0 | Add 3D bodies, joints, scene description and robot-model import. Verify quaternion normalization and joint trajectories. Add visualization and optional ROS 2 bridges for both simulation modes. | Dodaj bryły 3D, przeguby, opis scen i import modeli robotów. Sprawdź normalizację kwaternionów i trajektorie. Dodaj wizualizację i opcjonalne mosty ROS 2 dla obu trybów symulacji. |
 | 0.7.0 | Introduce CANopen and Modbus TCP adapters, a standalone FreeRTOS XRCE-DDS integration and hardware-in-the-loop tests. Version scenario interchange and verify samples on Linux and Windows. | Wprowadź adaptery CANopen i Modbus TCP, samodzielną integrację XRCE-DDS z FreeRTOS i testy ze sprzętem w pętli. Wersjonuj format scenariuszy i sprawdź przykłady na Linuxie i Windows. |
 | 0.8.0 | Deliver reference mobile navigation and arm motion planning. Benchmark 2D/3D simulation, DDS, bridge overhead and FreeRTOS resource use. | Dostarcz referencyjną nawigację robota mobilnego i planowanie ruchu manipulatora. Zmierz symulację 2D/3D, DDS, narzut mostów i zużycie zasobów FreeRTOS. |
-| 0.9.0 | Migrate reference ROS workloads, audit API compatibility and check recording, failure recovery and replay across platforms. Run the standalone acceptance suite for the release candidate. | Przenieś referencyjne aplikacje ROS, sprawdź zgodność API, zapis i odtwarzanie oraz powrót po awarii na różnych platformach. Uruchom samodzielny zestaw odbioru kandydata wydania. |
-| 1.0.0 | Ship the standalone platform with stable Rust/Ruby APIs, DDS schemas, packages, migration guides and the published parity matrix for reference deployments. | Wydaj samodzielną platformę ze stabilnym API Rust/Ruby, schematami DDS, pakietami, instrukcjami migracji i macierzą pokrycia dla wdrożeń referencyjnych. |
+| 0.9.0 | Migrate reference ROS workloads, audit API compatibility and check recording, failure recovery and replay across platforms. Run the standalone acceptance suite with the AppImage and Windows EXE release candidates. | Przenieś referencyjne aplikacje ROS, sprawdź zgodność API, zapis i odtwarzanie oraz powrót po awarii na różnych platformach. Uruchom samodzielny zestaw odbioru dla kandydatów AppImage i Windows EXE. |
+| 1.0.0 | Ship the standalone platform with stable Rust/Ruby APIs, DDS schemas, stable AppImage and Windows EXE packages, migration guides and the published parity matrix for reference deployments. | Wydaj samodzielną platformę ze stabilnym API Rust/Ruby, schematami DDS, stabilnymi pakietami AppImage i Windows EXE, instrukcjami migracji i macierzą pokrycia dla wdrożeń referencyjnych. |
 | 1.x | Expand coverage to additional robot types, device drivers and ROS packages. Prioritize gaps using the published matrix and add migrated reference deployments. | Rozszerzaj pokrycie o kolejne typy robotów, sterowniki i pakiety ROS. Ustalaj kolejność na podstawie macierzy i dodawaj kolejne wdrożenia referencyjne. |
+
+## Application packages / Pakiety aplikacji
+
+| Platform / Platforma | Release asset / Plik wydania | Acceptance / Odbiór |
+| --- | --- | --- |
+| Linux x86_64 | `RoboticRuby-<version>-linux-x86_64.AppImage` | Launch from a clean Linux environment and run a Ruby script in both simulator modes. / Uruchom w czystym środowisku Linux i wykonaj skrypt Ruby w obu trybach symulacji. |
+| Windows x86_64 | `RoboticRuby-<version>-windows-x86_64.exe` | Run on a clean Windows system, load the native extension and run the same Ruby script in both modes. / Uruchom w czystym środowisku Windows, załaduj rozszerzenie natywne i wykonaj ten sam skrypt Ruby w obu trybach. |
+
+- **0.0.1** — Publish preview packages for the vertical simulator. Each package includes a launcher, the Ruby runtime and the RoboticRuby native extension for its platform. The launcher accepts a path to a user script.
+- **0.9.0** — Test installation or first launch, packaged examples and the standalone release-candidate suite on the documented target systems.
+- **1.0.0** — Publish stable packages and a support matrix for tested operating systems and hardware profiles.
+
+Build each asset in GitHub Actions from the same versioned source tag. Publish both packages to the matching GitHub Release after smoke tests pass. Attach SHA-256 checksums, license notices, a link to the matching source and English and Polish launch instructions.
+
+- **0.0.1** — Opublikuj pakiety testowe symulatora ruchu pionowego. Każdy pakiet zawiera program uruchamiający, środowisko Ruby i rozszerzenie natywne RoboticRuby dla danej platformy. Program przyjmuje ścieżkę do skryptu użytkownika.
+- **0.9.0** — Sprawdź instalację lub pierwsze uruchomienie, przykłady z pakietu i testy samodzielnego działania na udokumentowanych systemach docelowych.
+- **1.0.0** — Opublikuj stabilne pakiety oraz macierz sprawdzonych systemów i profili sprzętowych.
+
+Buduj oba pakiety w GitHub Actions z tego samego tagu. Dołącz je do odpowiedniego wydania w GitHub Releases po przejściu krótkich testów uruchomieniowych. Dodaj sumy SHA-256, informacje licencyjne, odnośnik do kodu źródłowego i instrukcje uruchomienia PL/EN.
 
 ## ROS replacement scope / Zakres zastąpienia ROS
 
