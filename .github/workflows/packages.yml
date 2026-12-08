@@ -100,6 +100,11 @@ jobs:
         run: |
           rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal
           rustup default stable-x86_64-pc-windows-gnu
+          # bindgen uses the runner's LLVM clang; point it at the RubyInstaller UCRT64 headers.
+          $msys = $env:RI_DEVKIT
+          if (-not $msys) { $msys = ruby -e 'require "ruby_installer/runtime"; print RubyInstaller::Runtime.msys2_installation.msys_path' }
+          $sysroot = (Join-Path $msys 'ucrt64') -replace '\\', '/'
+          $env:BINDGEN_EXTRA_CLANG_ARGS = "--target=x86_64-w64-mingw32 --sysroot=$sysroot -I$sysroot/include"
           packaging/windows/build-exe.ps1 -OutputDir dist
       - name: Fetch the peer packages
         shell: bash
