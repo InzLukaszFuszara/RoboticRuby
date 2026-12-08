@@ -13,7 +13,7 @@ Gem::Specification.new do |spec|
   spec.license = 'GPL-3.0-only'
   spec.required_ruby_version = '>= 3.3'
   spec.files = Dir['lib/**/*.rb', 'exe/*', 'src/**/*.rs', 'benches/*.rs', 'ext/**/*.{rb,rs}', 'ext/**/Cargo.toml',
-                   'Cargo.toml', 'Cargo.lock', 'LICENSES/*', 'README.md', 'CHANGELOG.md', 'docs/cli-contract.md']
+                   'build.rs', 'Cargo.toml', 'Cargo.lock', 'LICENSES/*', 'README.md', 'CHANGELOG.md', 'docs/cli-contract.md']
   spec.bindir = 'exe'
   spec.executables = ['roboticruby']
   spec.require_paths = ['lib']

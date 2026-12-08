@@ -63,7 +63,7 @@ cargo test -p roboticruby --features mujoco
 ROBOTICRUBY_MUJOCO=1 bundle exec rake compile
 ```
 
-For the gem, set the same two variables for `gem install`. On Linux and macOS the extension records the MuJoCo library directory, so no `LD_LIBRARY_PATH` is needed. `RoboticRuby::MuJoCo.available?` and `RoboticRuby::MuJoCo.version` report the backend.
+For the gem, set the same two variables for `gem install`. On Linux and macOS the Rust tests and the extension record the MuJoCo library directory, so no `LD_LIBRARY_PATH` is needed. `RoboticRuby::MuJoCo.available?` and `RoboticRuby::MuJoCo.version` report the backend.
 
 ```ruby
 require 'robotic_ruby'
