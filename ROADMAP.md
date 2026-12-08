@@ -14,9 +14,9 @@ RoboticRuby ma zastąpić ROS jako środowisko uruchomieniowe i deweloperskie ro
 | 0.3.0 | Parameter management, component lifecycle, launch, namespaces and remapping. Add simulated encoders and range sensors with seeded noise, latency and repeatability checks. | Parametry, cykl życia komponentów, uruchamianie, przestrzenie nazw i przekierowania. Dodaj symulowane enkodery i dalmierze z szumem, opóźnieniem i testami powtarzalności. |
 | 0.4.0 | Native transform tree and clocks, diagnostics, graph CLI and recording/replay. Add controller and hardware interfaces and verify trajectory tracking in both simulators. | Własne drzewo transformacji i zegary, diagnostyka, CLI grafu oraz zapis i odtwarzanie. Dodaj interfejsy regulatorów i sprzętu. Sprawdź śledzenie trajektorii w obu symulatorach. |
 | 0.5.0 | Harden project-wide DDS and Ethernet IPv4/IPv6 with TCP/UDP. Validate discovery, QoS, bounded queues and the four IP/transport pairs. Add package manifests and dependency resolution. | Ustabilizuj DDS dla całego projektu oraz Ethernet IPv4/IPv6 z TCP/UDP. Zweryfikuj wykrywanie, QoS, limity kolejek i cztery pary IP/transport. Dodaj manifesty pakietów i rozwiązywanie zależności. |
-| 0.6.0 | Add 3D bodies, joints, scene description and robot-model import. Verify quaternion normalization and joint trajectories. Add visualization and optional ROS 2 bridges for both simulation modes. | Dodaj bryły 3D, przeguby, opis scen i import modeli robotów. Sprawdź normalizację kwaternionów i trajektorie. Dodaj wizualizację i opcjonalne mosty ROS 2 dla obu trybów symulacji. |
+| 0.6.0 | Add 3D bodies, joints, scene description and robot-model import. Verify quaternion normalization and joint trajectories. Add a RoboticRuby-owned MuJoCo adapter for physical simulation, visualization and optional ROS 2 bridges. | Dodaj bryły 3D, przeguby, opis scen i import modeli robotów. Sprawdź normalizację kwaternionów i trajektorie. Dodaj adapter MuJoCo utrzymywany przez RoboticRuby do symulacji fizycznej, wizualizację i opcjonalne mosty ROS 2. |
 | 0.7.0 | Introduce CANopen and Modbus TCP adapters, a standalone FreeRTOS XRCE-DDS integration and hardware-in-the-loop tests. Version scenario interchange and verify samples on Linux and Windows. | Wprowadź adaptery CANopen i Modbus TCP, samodzielną integrację XRCE-DDS z FreeRTOS i testy ze sprzętem w pętli. Wersjonuj format scenariuszy i sprawdź przykłady na Linuxie i Windows. |
-| 0.8.0 | Deliver reference mobile navigation and arm motion planning. Benchmark 2D/3D simulation, DDS, bridge overhead and FreeRTOS resource use. | Dostarcz referencyjną nawigację robota mobilnego i planowanie ruchu manipulatora. Zmierz symulację 2D/3D, DDS, narzut mostów i zużycie zasobów FreeRTOS. |
+| 0.8.0 | Deliver reference mobile navigation and arm motion planning. Benchmark 2D/3D simulation, including MuJoCo step time and adapter overhead, DDS, bridge overhead and FreeRTOS resource use. | Dostarcz referencyjną nawigację robota mobilnego i planowanie ruchu manipulatora. Zmierz symulację 2D/3D, w tym czas kroku MuJoCo i narzut adaptera, DDS, narzut mostów i zużycie zasobów FreeRTOS. |
 | 0.9.0 | Migrate reference ROS workloads, audit API compatibility and check recording, failure recovery and replay across platforms. Run the standalone acceptance suite with the AppImage and Windows EXE release candidates. | Przenieś referencyjne aplikacje ROS, sprawdź zgodność API, zapis i odtwarzanie oraz powrót po awarii na różnych platformach. Uruchom samodzielny zestaw odbioru dla kandydatów AppImage i Windows EXE. |
 | 1.0.0 | Ship the standalone platform with stable Rust/Ruby APIs, DDS schemas, stable AppImage and Windows EXE packages, migration guides and the published parity matrix for reference deployments. | Wydaj samodzielną platformę ze stabilnym API Rust/Ruby, schematami DDS, stabilnymi pakietami AppImage i Windows EXE, instrukcjami migracji i macierzą pokrycia dla wdrożeń referencyjnych. |
 | 1.x | Expand coverage to additional robot types, device drivers and ROS packages. Prioritize gaps using the published matrix and add migrated reference deployments. | Rozszerzaj pokrycie o kolejne typy robotów, sterowniki i pakiety ROS. Ustalaj kolejność na podstawie macierzy i dodawaj kolejne wdrożenia referencyjne. |
@@ -89,6 +89,20 @@ DDS to wspólna warstwa wymiany komend, stanu, telemetrii i diagnostyki. API Rus
 Use the [ROC2 source inventory](docs/roc2-inventory.md) as a reference for CAN frame handling, queueing and message assembly. Validate each new adapter against its own documented protocol. / Wykorzystaj inwentarz ROC2 przy obsłudze ramek CAN, kolejek i składaniu wiadomości. Weryfikuj każdy adapter zgodnie z dokumentacją jego protokołu.
 
 References / Źródła — [OMG DDS](https://www.omg.org/spec/DDS/) · [OMG DDSI-RTPS](https://www.omg.org/spec/DDSI-RTPS/) · [Gazebo ROS 2 integration](https://gazebosim.org/docs/harmonic/ros2_integration/) · [ROS 2 domain_bridge](https://github.com/ros2/domain_bridge) · [micro-ROS for FreeRTOS](https://github.com/micro-ROS/freertos_apps) · [ROS 2 core concepts](https://docs.ros.org/en/jazzy/Concepts/Basic.html)
+
+## MuJoCo integration / Integracja MuJoCo
+
+RoboticRuby owns the optional [MuJoCo](https://mujoco.org/) adapter for physics-based simulation. Implement it in Rust using the [MuJoCo C API](https://mujoco.readthedocs.io/en/latest/APIreference/APIfunctions.html) and expose the existing RoboticRuby simulation contract through the Ruby gem. Select MuJoCo in the RoboticRuby configuration. RoboticRuby loads MJCF models, manages model and simulation state, applies control inputs, advances fixed time steps, resets to the configured initial state and maps observations to the project's units and coordinate frames.
+
+Gem RoboticRuby dostarcza opcjonalny adapter MuJoCo do symulacji fizycznej. Zaimplementuj go w Rust z użyciem API C MuJoCo i udostępnij przez istniejący interfejs symulacji RoboticRuby w gemie Ruby. W konfiguracji RoboticRuby wybiera się MuJoCo. RoboticRuby wczytuje modele MJCF, zarządza modelem i stanem symulacji, stosuje wejścia sterujące, wykonuje stałe kroki czasu, przywraca skonfigurowany stan początkowy i mapuje obserwacje na jednostki oraz układy odniesienia projektu.
+
+Ruby scripts that load NeuralRuby and RLearningRuby access the MuJoCo environment through RoboticRuby's public API. In the packaged integration tests, the peer executables still use their documented path variables. RoboticRuby selects and drives the simulator for scenarios with MuJoCo enabled. The adapter runs headlessly in native integration tests and supports the optional ROS 2 bridge through the common simulation contract.
+
+Skrypty Ruby, które importują NeuralRuby i RLearningRuby, korzystają ze środowiska MuJoCo przez publiczne API RoboticRuby. W testach pakietowych ścieżki do obu programów nadal podają udokumentowane zmienne środowiskowe. RoboticRuby wybiera i obsługuje symulator w scenariuszach z włączonym MuJoCo. Adapter działa bez interfejsu graficznego w natywnych testach integracyjnych i współpracuje z opcjonalnym mostem ROS 2 przez wspólny interfejs symulacji.
+
+For 0.6.0, test loading and resetting a reference model and compare RoboticRuby's stepped trajectory with a direct MuJoCo reference for the same model, engine version, initial state and controls. Record tolerances and report a clear error for a missing backend or invalid model. For 0.8.0, report engine version, model, time step, step throughput and time spent mapping controls and observations.
+
+W wersji 0.6.0 sprawdź wczytanie i reset modelu referencyjnego. Porównaj trajektorię RoboticRuby z bezpośrednim przebiegiem MuJoCo dla tego samego modelu, wersji silnika, stanu początkowego i sterowania. Zapisz tolerancje i zwracaj czytelny błąd przy braku silnika lub niepoprawnym modelu. W wersji 0.8.0 raportuj wersję silnika, model, krok czasu, liczbę kroków na sekundę i czas mapowania sterowania oraz obserwacji.
 
 ## Mathematics and physical models / Matematyka i modele fizyczne
 
@@ -178,6 +192,13 @@ Feature: Environment behaviour exposed to a Ruby script
     Given a running trajectory action with an active client
     When the client submits a cancellation request
     Then the server acknowledges cancellation and reports the terminal action state
+
+  @planned
+  Scenario: Run and reset a MuJoCo model through RoboticRuby
+    Given a reference MJCF model loaded through the RoboticRuby gem
+    When the script applies the reference controls for a fixed number of steps
+    Then RoboticRuby reports the expected time and observations within the declared tolerances
+    And resetting the environment restores the configured initial state
 
   @planned
   Scenario Outline: Exchange typed samples through a ROS 2 simulation bridge
