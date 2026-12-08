@@ -1,5 +1,5 @@
 # Builds RoboticRuby-<version>-windows-x86_64.exe from the robotic_ruby gem with OCRAN.
-# Needs RubyInstaller Ruby 3.3 with the MSYS2 DevKit and the Rust MSVC or GNU toolchain.
+# Needs RubyInstaller Ruby 3.3 with the MSYS2 DevKit and the Rust x86_64-pc-windows-gnu toolchain.
 #   pwsh packaging/windows/build-exe.ps1 [-OutputDir dist]
 param([string]$OutputDir = 'dist')
 $ErrorActionPreference = 'Stop'

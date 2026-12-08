@@ -96,8 +96,10 @@ jobs:
           ruby-version: '3.3'
       - name: Build the EXE
         shell: pwsh
+        # RubyInstaller is built with MinGW, so the extension needs the Rust GNU target.
         run: |
-          rustup default stable
+          rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal
+          rustup default stable-x86_64-pc-windows-gnu
           packaging/windows/build-exe.ps1 -OutputDir dist
       - name: Fetch the peer packages
         shell: bash
