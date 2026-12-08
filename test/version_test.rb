@@ -22,6 +22,7 @@ class VersionTest < Minitest::Test
   end
 
   def test_changelog_describes_the_release
-    assert_match(/^## \[#{Regexp.escape(RoboticRuby::VERSION)}\]/, File.read(File.join(ROOT, 'CHANGELOG.md'), encoding: 'UTF-8'))
+    changelog = File.read(File.join(ROOT, 'CHANGELOG.md'), encoding: 'UTF-8')
+    assert_match(/^## \[#{Regexp.escape(RoboticRuby::VERSION)}\]/, changelog)
   end
 end
