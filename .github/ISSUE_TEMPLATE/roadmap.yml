@@ -1,0 +1,25 @@
+name: Roadmap work
+description: Propose or track a versioned change / Zaproponuj zmianę dla konkretnej wersji
+title: "[version] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Target version / Wersja docelowa
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: contract
+    attributes:
+      label: API and model / API i model
+      description: Include units, assumptions and equations where applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria / Kryteria odbioru
+      description: Describe observable BDD behaviour, unit cases and benchmark impact.
+    validations:
+      required: true

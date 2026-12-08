@@ -1,0 +1,61 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - name: Install build tools
+        run: |
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 install --no-install-recommends -y libclang-dev pkg-config
+          rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+          rustup override set stable
+      - name: Format, lint and test Rust
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo test --locked --workspace
+      - name: Build, lint and test the Ruby API
+        run: |
+          bundle exec rake compile
+          bundle exec rubocop
+          bundle exec rake test
+          bundle exec cucumber
+      - uses: fsfe/reuse-action@v5
+      - name: Run benchmarks
+        run: |
+          mkdir -p benchmark-results
+          {
+            git rev-parse HEAD
+            uname -a
+            lscpu
+            rustc -Vv
+            ruby -v
+          } > benchmark-results/environment.txt
+          cargo bench --locked -p roboticruby --bench vertical > benchmark-results/rust.csv
+          bundle exec ruby benchmark/vertical.rb > benchmark-results/ruby.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: benchmark-results/
+          if-no-files-found: error

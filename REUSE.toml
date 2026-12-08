@@ -1,0 +1,11 @@
+version = 1
+
+[[annotations]]
+path = ["**/*.md"]
+SPDX-FileCopyrightText = "2026 RoboticRuby contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = [".gitignore", ".github/**", ".rubocop.yml", "Cargo.toml", "Cargo.lock", "Gemfile", "Gemfile.lock", "Rakefile", "benchmark/**", "benches/**", "ext/**", "features/**", "lib/**", "src/**", "test/**"]
+SPDX-FileCopyrightText = "2026 RoboticRuby contributors"
+SPDX-License-Identifier = "GPL-3.0-only"

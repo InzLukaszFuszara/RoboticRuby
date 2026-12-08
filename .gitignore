@@ -1,0 +1,7 @@
+/target/
+/tmp/
+/vendor/
+/.bundle/
+/lib/*.so
+/lib/*.bundle
+/lib/*.dll

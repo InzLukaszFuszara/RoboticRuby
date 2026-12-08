@@ -1,0 +1,12 @@
+[package]
+name = "robotic_ruby_native"
+version = "0.0.1"
+edition = "2024"
+license = "GPL-3.0-only"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+magnus = "0.8"
+roboticruby = { path = "../.." }

@@ -1,0 +1,13 @@
+[workspace]
+members = ["ext/robotic_ruby_native"]
+resolver = "3"
+
+[package]
+name = "roboticruby"
+version = "0.0.1"
+edition = "2024"
+license = "GPL-3.0-only"
+
+[[bench]]
+name = "vertical"
+harness = false
